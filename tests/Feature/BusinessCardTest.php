@@ -44,6 +44,15 @@ class BusinessCardTest extends TestCase
         $this->assertSame(file_get_contents(public_path('images/card/photo.jpg')), base64_decode($m[1], true));
     }
 
+    public function test_qr_is_prebuilt_for_the_live_domain(): void
+    {
+        // Production has no QR library, so the page must use the committed SVG (php artisan card:qr)
+        $svg = file_get_contents(public_path('images/card/qr.svg'));
+        $this->assertStringStartsWith('<svg', $svg);
+        $this->assertStringNotContainsString('BaconQrCode', file_get_contents(resource_path('views/card.blade.php')));
+        $this->get('/card')->assertSee('viewBox="0 0 220 220"', false);
+    }
+
     public function test_card_shows_photo(): void
     {
         $this->get('/card')->assertSee('/images/card/photo.jpg', false);

@@ -1,15 +1,13 @@
 @php
-    use BaconQrCode\Renderer\Image\SvgImageBackEnd;
-    use BaconQrCode\Renderer\ImageRenderer;
-    use BaconQrCode\Renderer\RendererStyle\RendererStyle;
-    use BaconQrCode\Writer;
-
     $site = config('site');
     $card = $site['card'];
     $cardUrl = 'https://'.$site['domain'].'/card';
     $tel = 'tel:'.preg_replace('/[^\d+]/', '', $site['phone']);
 
-    $qr = (new Writer(new ImageRenderer(new RendererStyle(220, 0), new SvgImageBackEnd)))->writeString($cardUrl);
+    // Pre-built by `php artisan card:qr` and committed, so production needs no QR library.
+    // If the file is missing the QR code is simply left out rather than breaking the page.
+    $qrFile = public_path('images/card/qr.svg');
+    $qr = is_file($qrFile) ? file_get_contents($qrFile) : null;
 
     // Phone and e-mail sit on the front; everything else is on the back
     $primary = [
@@ -193,10 +191,12 @@
                             @endforeach
                         </ul>
 
+                        @if ($qr)
                         <div class="tk-qrbox">
                             <div class="tk-qr bg-white [&_svg]:size-full" role="img" aria-label="QR code linking to this card">{!! $qr !!}</div>
                             <span class="tk-label !tracking-[.18em]">Scan</span>
                         </div>
+                        @endif
                     </div>
                     <div class="tk-layer tk-edge"></div>
                 </section>
@@ -307,6 +307,7 @@
                 </ul>
             </section>
 
+            @if ($qr)
             {{-- Share: QR for someone standing next to you, or the share sheet --}}
             <section class="mx-5 mt-4 flex items-center gap-4 rounded-2xl border border-neutral-200 p-4 dark:border-white/10">
                 <div class="size-24 shrink-0 rounded-xl bg-white p-2 ring-1 ring-neutral-200 [&_svg]:size-full dark:ring-0" role="img" aria-label="QR code linking to this card">{!! $qr !!}</div>
@@ -318,6 +319,7 @@
                     </button>
                 </div>
             </section>
+            @endif
 
             <p class="mt-8 text-center text-xs text-neutral-500 dark:text-neutral-400">
                 <a href="{{ url('/') }}" class="underline decoration-brand-500/40 underline-offset-4">{{ $site['domain'] }}</a> · SSM {{ str($site['ssm'])->before(' ') }}

@@ -1,0 +1,21 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-B8mTAl-8.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/images/df-noise.png": {
+    "file": "assets/df-noise-DT3kPLay.png",
+    "src": "resources/images/df-noise.png"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-C3RjpgfH.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}
