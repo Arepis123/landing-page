@@ -271,3 +271,127 @@
 @media (prefers-reduced-motion: reduce) {
     .df-dots, .df-mark { animation: none !important; }
 }
+
+/* ---------- Business card (/card): a printed card that flips, with dither, tilt and glare after 21st.dev "Admit One Ticket" by David Hakobyan (MIT) ---------- */
+.tk-scene {
+    position: relative; width: min(100%, 36rem); margin-inline: auto; perspective: 1400px;
+    container-type: inline-size;
+}
+.tk-card {
+    position: relative; width: 100%; aspect-ratio: 90 / 55;
+    --mx: 50%; --my: 35%; --hx: 50%; --hy: 50%; --ho: .45; --ca: 0deg; --st: 0%; --ea: 135deg;
+    transform-style: preserve-3d; will-change: transform; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.tk-card.is-dragging { cursor: grabbing; }
+/* Soft floor shadow that narrows as the card turns edge-on */
+.tk-shadow {
+    position: absolute; left: 10%; right: 10%; bottom: -1.25rem; height: 2.25rem; border-radius: 50%; filter: blur(22px); pointer-events: none;
+    background: rgb(0 0 0 / .35);
+}
+.dark .tk-shadow { background: color-mix(in oklab, var(--color-brand-400) 22%, transparent); }
+.tk-card img, .tk-card a { -webkit-user-drag: none; }
+.tk-face {
+    position: absolute; inset: 0; overflow: hidden; padding: max(16px, 5.5cqw);
+    display: flex; flex-direction: column;
+    border-radius: max(8px, 1.8cqw); color: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background:
+        radial-gradient(120% 90% at 85% 0%, #1c1607, transparent 55%),
+        linear-gradient(160deg, #141414, #0a0a0a 60%, #070707);
+    /* Card edge catching light, plus a soft layered drop shadow */
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / .10), inset 0 0 0 1px rgb(255 255 255 / .06),
+        0 1px 2px rgb(0 0 0 / .35), 0 12px 24px -8px rgb(0 0 0 / .55), 0 40px 70px -20px rgb(0 0 0 / .6);
+}
+.tk-back { transform: rotateY(180deg); }
+/* Fine paper grain over the whole face */
+.tk-face::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .55; mix-blend-mode: overlay;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Gold foil: the highlight slides with the pointer, like real foil stamping */
+.tk-foil {
+    background: conic-gradient(from var(--ca) at var(--mx) var(--my), #ff9ad580, #ffc58f80, #fff08f80, #9ff0c680, #8fd6ff80, #b8a6ff80, #ff9ad580), linear-gradient(115deg, var(--color-brand-600), var(--color-brand-300) calc(var(--mx) - 18%), #fff4cc var(--mx), var(--color-brand-300) calc(var(--mx) + 18%), var(--color-brand-600));
+    background-blend-mode: soft-light, normal;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.tk-foil-fill { background: conic-gradient(from var(--ca) at var(--mx) var(--my), #ff9ad580, #ffc58f80, #fff08f80, #9ff0c680, #8fd6ff80, #b8a6ff80, #ff9ad580), linear-gradient(115deg, var(--color-brand-600), var(--color-brand-300) calc(var(--mx) - 18%), #fff4cc var(--mx), var(--color-brand-300) calc(var(--mx) + 18%), var(--color-brand-600)); background-blend-mode: soft-light, normal; }
+/* Type and sizes scale with the card (cqw = 1% of card width), with floors so text stays readable */
+.tk-label { font-size: max(8px, 1.5cqw); letter-spacing: .24em; text-transform: uppercase; color: rgb(255 255 255 / .5); }
+.tk-sm { font-size: max(11px, 2.4cqw); }
+.tk-xs { font-size: max(10px, 2cqw); }
+.tk-name { font-size: 6.2cqw; }
+.tk-name--long { font-size: 5.2cqw; }
+.tk-title { margin-top: max(2px, .5cqw); }
+.tk-photo { width: max(44px, 12cqw); aspect-ratio: 1; }
+.tk-qr { width: max(60px, 15cqw); aspect-ratio: 1; padding: max(4px, .9cqw); border-radius: max(5px, 1.2cqw); }
+.tk-ico { width: max(20px, 4.6cqw); aspect-ratio: 1; }
+.tk-ico-svg { width: max(11px, 2.4cqw); height: max(11px, 2.4cqw); }
+.tk-quick-ico { width: max(11px, 2.2cqw); height: max(11px, 2.2cqw); }
+.tk-logo { display: block; height: max(16px, 4cqw); aspect-ratio: 207 / 256; flex-shrink: 0; }
+.tk-mark { display: block; width: max(48px, 13cqw); aspect-ratio: 207 / 256; }
+
+/* ----- Landscape layout (tablet, laptop, desktop) ----- */
+.tk-head { position: relative; display: flex; align-items: center; gap: max(7px, 1.6cqw); }
+.tk-body {
+    position: relative; margin-top: auto; display: grid; align-items: end;
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "person qr" "quick qr";
+    column-gap: max(10px, 3cqw); row-gap: max(8px, 2.6cqw);
+}
+.tk-person { grid-area: person; display: flex; min-width: 0; align-items: center; gap: max(10px, 2.8cqw); }
+.tk-quick {
+    grid-area: quick; display: flex; flex-wrap: wrap; column-gap: max(12px, 3.4cqw); row-gap: 4px; min-width: 0;
+    padding-top: max(6px, 2cqw); border-top: 1px solid rgb(255 255 255 / .1);
+}
+.tk-qrbox { grid-area: qr; display: flex; flex-direction: column; align-items: center; gap: max(4px, 1cqw); }
+.tk-back { flex-direction: row; gap: max(12px, 4cqw); }
+.tk-back-list { position: relative; display: flex; flex: 1.7; min-width: 0; flex-direction: column; justify-content: center; }
+.tk-links { margin-top: max(8px, 2.4cqw); }
+.tk-links a { gap: max(8px, 2cqw); padding-block: max(3px, 1cqw); }
+.tk-back-brand {
+    position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    border-left: 1px solid rgb(255 255 255 / .1); padding-left: max(12px, 4cqw);
+}
+.tk-brand-name { margin-top: max(8px, 2.4cqw); }
+.tk-tagline { margin-top: max(4px, 1cqw); }
+.tk-ssm { margin-top: auto; }
+
+.tk-dither {
+    position: absolute; inset: 0; pointer-events: none; opacity: .8;
+    background: var(--color-brand-400);
+    -webkit-mask-image: radial-gradient(circle, #000 0.9px, transparent 1.3px), url('../images/df-noise.png'), radial-gradient(70% 90% at 100% 0%, #000 5%, transparent 70%);
+    mask-image: radial-gradient(circle, #000 0.9px, transparent 1.3px), url('../images/df-noise.png'), radial-gradient(70% 90% at 100% 0%, #000 5%, transparent 70%);
+    -webkit-mask-size: 4px 4px, 360px 240px, 100% 100%; mask-size: 4px 4px, 360px 240px, 100% 100%;
+    -webkit-mask-repeat: repeat, repeat, no-repeat; mask-repeat: repeat, repeat, no-repeat;
+    -webkit-mask-composite: source-in, source-in; mask-composite: intersect;
+    animation: tk-drift 60s linear infinite;
+}
+.tk-dither--back {
+    -webkit-mask-image: radial-gradient(circle, #000 0.9px, transparent 1.3px), url('../images/df-noise.png'), radial-gradient(60% 80% at 100% 100%, #000 5%, transparent 70%);
+    mask-image: radial-gradient(circle, #000 0.9px, transparent 1.3px), url('../images/df-noise.png'), radial-gradient(60% 80% at 100% 100%, #000 5%, transparent 70%);
+    opacity: .55;
+}
+/* Hologram layers (after HoloCard): thin-film rainbow, diffraction lines, light streak, glare and edge.
+   Tuned for a black card, so the film is added with screen instead of multiply. Driven by --mx/--my/--ho/--ca/--st/--ea. */
+.tk-layer { position: absolute; pointer-events: none; }
+.tk-film {
+    inset: -30%; mix-blend-mode: screen; opacity: calc(var(--ho) * .2);
+    background: linear-gradient(115deg, #ffd9ec 0%, #ffe6cf 12%, #fff6c9 22%, #d4f7e4 34%, #c9ecff 46%, #d9d4ff 58%, #f6d0ff 70%, #ffd9ec 82%, #ffe6cf 100%);
+    background-size: 300% 300%; background-position: var(--hx) var(--hy);
+    -webkit-mask-image: radial-gradient(70% 95% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / .45) 50%, transparent 85%);
+    mask-image: radial-gradient(70% 95% at var(--mx) var(--my), #000 0%, rgb(0 0 0 / .45) 50%, transparent 85%);
+}
+.tk-lines { inset: 0; mix-blend-mode: screen; opacity: calc(var(--ho) * .07);
+    background: repeating-linear-gradient(115deg, #fff 0 1px, transparent 1px 3px); }
+.tk-streak { inset: -40%; mix-blend-mode: screen; transform: translateX(var(--st));
+    background: linear-gradient(115deg, transparent 44%, rgb(255 244 204 / .10) 49%, rgb(255 244 204 / .10) 51%, transparent 56%); }
+.tk-glare { inset: 0; mix-blend-mode: screen;
+    background: radial-gradient(45% 65% at var(--mx) var(--my), rgb(255 244 204 / .09), transparent 65%); }
+.tk-edge {
+    inset: 0; border-radius: inherit; padding: 1px;
+    background: linear-gradient(var(--ea), rgb(255 255 255 / .35), rgb(255 255 255 / .04) 30%, rgb(255 255 255 / .03) 70%, color-mix(in oklab, var(--color-brand-300) 45%, transparent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+@keyframes tk-drift { to { -webkit-mask-position: 0 0, -360px 0, 0 0; mask-position: 0 0, -360px 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .tk-dither { animation: none; }
+}

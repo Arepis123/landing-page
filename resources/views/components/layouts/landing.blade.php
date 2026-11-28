@@ -1,9 +1,10 @@
-@props(['title' => null, 'description' => null])
+@props(['title' => null, 'description' => null, 'path' => ''])
 @php
     $site = config('site');
     $title ??= $site['name'].' | Custom Web Systems, Payments & Integration in Malaysia';
     $description ??= 'Enigmatic Solutions designs, builds and maintains custom web-based business systems in Malaysia: payroll and billing portals, claims, booking and helpdesk platforms, FPX payment integration and legacy system migration.';
     $url = 'https://'.$site['domain'];
+    $pageUrl = $url.$path;
 @endphp
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
@@ -14,14 +15,14 @@
 
     <title>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
-    <link rel="canonical" href="{{ $url }}">
+    <link rel="canonical" href="{{ $pageUrl }}">
     <meta name="theme-color" content="#0a0a0a">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ $site['name'] }}">
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ $description }}">
-    <meta property="og:url" content="{{ $url }}">
+    <meta property="og:url" content="{{ $pageUrl }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:image" content="{{ $url }}/images/brand/og-image.png?v={{ @filemtime(public_path('images/brand/og-image.png')) }}">
     <meta property="og:image:width" content="1200">
