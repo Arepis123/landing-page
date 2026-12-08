@@ -9,7 +9,7 @@ Route::get('/', function () {
 // Digital business card: a standalone page to share by link or QR code.
 Route::view('/card', 'card')->name('card');
 
-// SKIM 2.0 client progress dashboard: a standalone page shared by link, kept out of search results.
+// SKIM client progress dashboard: a standalone page shared by link, kept out of search results.
 Route::get('/skim-progress', fn () => response()->view('skim-progress')->header('X-Robots-Tag', 'noindex, nofollow'))
     ->name('skim-progress');
 

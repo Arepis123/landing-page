@@ -10,15 +10,16 @@ class SkimProgressTest extends TestCase
     {
         $res = $this->get('/skim-progress')->assertOk();
 
-        foreach (['Contractor', 'Labour', 'Local Transfer', 'VDR', 'G1G3', 'Renewal', 'Finance', 'Report', 'Administration'] as $i => $module) {
-            $res->assertSee($module)->assertSee('Module '.($i + 1));
-        }
+        $res->assertSeeInOrder(['Contractor', 'Labour', 'Local Transfer', 'VDR', 'G1G3', 'Renewal', 'Finance', 'Report', 'Configuration']);
 
-        $res->assertSee('SKIM 2.0')
+        $res->assertSee('SKIM')
+            ->assertDontSee('SKIM 2.0')
             ->assertSee('Roadmap')
-            ->assertSee('To confirm')
-            ->assertSee('Recent updates')
-            ->assertSee('data-flux-progress', false);
+            ->assertSee('Module progress')
+            ->assertSee('Questions or feedback on this update?')
+            ->assertSee('data-flux-progress', false)
+            ->assertDontSee('Recent updates')
+            ->assertDontSee('Quality checks');
     }
 
     public function test_progress_page_is_kept_out_of_search_results(): void
