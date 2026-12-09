@@ -9,180 +9,24 @@
         ['label' => 'FAQ', 'href' => '#faq'],
     ];
 
-    $rotating = ['payroll', 'payments', 'claims', 'bookings', 'stock', 'helpdesk', 'paperwork'];
-
-    $stack = ['Laravel', 'PHP', 'Livewire', 'Flux UI', 'Tailwind CSS', 'MySQL / MariaDB', 'Billplz FPX', 'toyyibPay', 'Brevo', 'DomPDF', 'Laravel Excel', 'Chart.js', 'Spatie Permission', 'Pest PHP', 'Schedule-X', 'Python', 'Tesseract OCR', 'OpenAI', 'Streamlit', 'pdfplumber'];
-
-    $stats = [
-        ['value' => 8, 'suffix' => '', 'label' => 'Systems and automations running in production'],
-        ['value' => 81, 'suffix' => '', 'label' => 'Data models designed across our web systems'],
-        ['value' => max(1, now()->year - $site['since']), 'suffix' => ' yrs', 'label' => 'Maintaining and extending enterprise systems'],
-        ['value' => 100, 'suffix' => '%', 'label' => 'Of our web systems keep a full audit trail of changes'],
-    ];
+    // Editable in admin (Landing page). Defaults: app/Support/LandingContent.php
+    $content = \App\Support\LandingContent::class;
+    $hero = $content::get('hero');
+    $rotating = $hero['words'];
+    $stack = $content::get('stack')['items'];
+    $stats = $content::get('stats');
+    $projects = $content::get('projects');
+    $matrix = $content::get('matrix');
+    $automations = $content::get('automations');
+    $process = $content::get('process');
+    $modernise = $content::get('modernise');
+    $faqs = $content::get('faqs');
 
     $chart = collect([42, 48, 45, 53, 58, 55, 63, 69, 66, 74, 81, 88])->map(fn ($v, $i) => [
         'date' => sprintf('%d-%02d-01', now()->year, $i + 1),
         'collected' => $v,
         'invoiced' => $v + [9, 7, 10, 8, 6, 9, 7, 6, 8, 5, 6, 4][$i],
     ])->all();
-
-    $projects = [
-        [
-            'key' => 'esalary', 'icon' => 'banknotes', 'name' => 'e-Salary',
-            'purpose' => 'Payroll submission and online payment collection portal',
-            'summary' => 'Contractors submit monthly timesheets and overtime, receive a system-calculated invoice and pay online. Staff monitor submissions, payments and outstanding amounts across every contractor from one portal.',
-            'users' => 'Contractors, admin, finance, management', 'scale' => '34 data models · 19 service modules',
-            'features' => [
-                'Salary engine following Malaysian rules: EPF, SOCSO table and overtime rates',
-                'Online payment through Billplz FPX with callbacks and scheduled sync',
-                'Pro forma invoices, tax invoices and receipts generated as PDF',
-                'Automatic overdue penalties and payment reminders',
-                'Five user roles, each with its own dashboard',
-                'Brevo e-mail with delivery tracking and a searchable log',
-            ],
-            'tech' => ['Laravel', 'Livewire', 'Flux UI', 'Billplz', 'Brevo API', 'DomPDF', 'Laravel Excel'],
-        ],
-        [
-            'key' => 'ebooking', 'icon' => 'calendar-days', 'name' => 'e-Booking',
-            'purpose' => 'Resource booking and vehicle fleet management',
-            'summary' => 'Replaces manual booking of meeting rooms, IT equipment and vehicles with a calendar-based workflow, and keeps a full record of how each vehicle is used and maintained.',
-            'users' => 'Staff, admin, super admin', 'scale' => '19 data models · 3 asset types',
-            'features' => [
-                'Drag-and-drop calendar for bookings and vehicle events',
-                'QR code per asset, scanned on site to complete a booking',
-                'Fuel logs, odometer readings, maintenance and inspections',
-                'Automatic reminders for incomplete bookings',
-                'Reports in PDF, Excel and CSV with report history',
-                'Granular roles and permissions per module',
-            ],
-            'tech' => ['Laravel', 'Livewire + Volt', 'Flux UI', 'Schedule-X', 'Chart.js', 'QR codes'],
-        ],
-        [
-            'key' => 'etuntutan', 'icon' => 'shield-check', 'name' => 'e-Tuntutan',
-            'purpose' => 'Foreign worker insurance claim management',
-            'summary' => 'Manages insurance claims from the employer\'s first submission through insurer review, payment to beneficiaries and case closure, giving officers and employers one shared view of every claim.',
-            'users' => 'Employers, persons-in-charge, admin', 'scale' => '10 data models · 9 notification types',
-            'features' => [
-                'Three claim types in one workflow, including PERKESO',
-                'Configurable document checklists per claim type',
-                'Review, decision and appeal workflow',
-                'Payment tracking through to disbursement',
-                'Automated e-mail at every stage of the claim',
-                'Secure document storage for authorised users only',
-            ],
-            'tech' => ['Laravel', 'Livewire', 'Flux UI', 'Spatie Permission', 'DomPDF', 'Notifications'],
-        ],
-        [
-            'key' => 'aduan', 'icon' => 'lifebuoy', 'name' => 'Sistem Aduan',
-            'purpose' => 'Complaint and helpdesk ticketing system',
-            'summary' => 'Every complaint becomes a numbered ticket that is routed to the right department, assigned to staff and followed until it is resolved and closed.',
-            'users' => 'Staff, admin', 'scale' => '9 data models · 9 notification types',
-            'features' => [
-                'Automatic running ticket numbers such as TKT-'.now()->year.'-00001',
-                'Seven-day resolution target with overdue indicators',
-                'Assignment to one or more staff with notifications',
-                'Public status page so complainants can check progress',
-                'Full activity log from creation to closure',
-                'Dashboard charts for ticket volume and status',
-            ],
-            'tech' => ['Laravel', 'Livewire', 'Flux UI', 'Chart.js', 'Laravel Mail', 'Scheduler'],
-        ],
-        [
-            'key' => 'stock', 'icon' => 'archive-box', 'name' => 'Stock Inventory',
-            'purpose' => 'Safety equipment stock and distribution system',
-            'summary' => 'Tracks safety helmets and t-shirts from central stock to regional centres and out to contractors, so every item handed out is counted and every centre\'s balance is known.',
-            'users' => 'Staff, admin', 'scale' => '9 data models · 6 admin modules',
-            'features' => [
-                'Helmets and t-shirts tracked separately across regions and warehouses',
-                'Distribution form that deducts from central stock or regional centre storage',
-                'Stock availability checked before every distribution is saved',
-                'QR codes for distribution, scanned on site, with rate limiting',
-                'Full stock history for every adjustment',
-                'Analytics dashboard, with Excel and PDF export of distributions',
-            ],
-            'tech' => ['Laravel', 'Livewire + Volt', 'Flux UI Pro', 'QR codes', 'PhpSpreadsheet', 'DomPDF'],
-        ],
-    ];
-
-    $automations = [
-        [
-            'key' => 'epass', 'icon' => 'cpu-chip', 'name' => 'ePass TP Upload Bot', 'tag' => 'Scheduled bot',
-            'summary' => 'Runs every morning on its own. It reads worker ePass and Green Card PDFs, files each one under the right worker, uploads it, updates the record and tells the contractor.',
-            'flow' => ['Read PDFs', 'Extract passport & expiry', 'Rename', 'FTP upload', 'API update', 'Email contractor'],
-            'features' => [
-                'Reads passport no, name, nationality, VP no, expiry and years in Malaysia',
-                'Renames files to a standard format, e.g. passport - name - 8Y_ePass.pdf',
-                'Daily scheduler, plus a one-click manual run',
-                'Excel run report and dated Done / Failed archive',
-            ],
-            'tech' => ['Python', 'pdfplumber', 'PyMySQL', 'FTP', 'REST API', 'SMTP'],
-        ],
-        [
-            'key' => 'payslip', 'icon' => 'scissors', 'name' => 'Payslip PDF Splitter', 'tag' => 'Feeds e-Salary',
-            'summary' => 'Turns one bulk payroll PDF into individual payslips, groups them by contractor and publishes them to e-Salary so contractors can download them.',
-            'flow' => ['Bulk PDF', 'Split per worker', 'Match contractor', 'FTP upload', 'Notify e-Salary'],
-            'features' => [
-                'Reads name, department, IC / passport and pay period from every page',
-                'Looks up each worker\'s contractor through the e-Salary API',
-                'Uploads and notifies e-Salary to publish the payslips',
-                'Desktop app and web version, with an Excel report',
-            ],
-            'tech' => ['Python', 'pypdf', 'pdfplumber', 'FTP', 'REST API', 'openpyxl'],
-        ],
-        [
-            'key' => 'validator', 'icon' => 'document-magnifying-glass', 'name' => 'Document Validator', 'tag' => 'OCR + AI',
-            'summary' => 'Checks thousands of safety certificates in one run. It downloads each document, reads it with OCR and confirms it was issued by an approved body.',
-            'flow' => ['Excel of links', 'Download', 'OCR', 'Match issuer', 'AI second check', 'Report'],
-            'features' => [
-                'Recognises 12 safety passport issuers, SKK certificates and approved agencies',
-                'Fixes rotated scans and tolerates typos with fuzzy matching',
-                'AI vision double-checks documents OCR is unsure about',
-                'Parallel processing, caching, and Excel + HTML reports in a web UI',
-            ],
-            'tech' => ['Python', 'Tesseract OCR', 'OpenAI', 'Streamlit', 'Plotly', 'pandas'],
-        ],
-    ];
-
-    $matrix = [
-        ['Role-based access control', [1, 1, 1, 1, 0]],
-        ['Automated e-mail notifications', [1, 1, 1, 1, 0]],
-        ['Dashboards and statistics', [1, 1, 1, 1, 1]],
-        ['Activity and audit trail', [1, 1, 1, 1, 1]],
-        ['Secure file upload and storage', [1, 1, 1, 1, 0]],
-        ['Scheduled reminders and background jobs', [1, 1, 0, 1, 0]],
-        ['PDF document generation', [1, 1, 1, 0, 1]],
-        ['Excel and CSV export', [1, 1, 0, 0, 1]],
-        ['Online payment gateway', [1, 0, 0, 0, 0]],
-        ['External system and API integration', [1, 0, 0, 0, 0]],
-        ['QR code workflow', [0, 1, 0, 0, 1]],
-    ];
-
-    $process = [
-        ['title' => 'Assess', 'icon' => 'magnifying-glass', 'text' => 'We review your current process, data and any existing system, so scope and risks are clear before work begins.'],
-        ['title' => 'Design', 'icon' => 'squares-2x2', 'text' => 'We map roles, workflows, notifications and reports, then agree screens with the people who will use them.'],
-        ['title' => 'Build', 'icon' => 'code-bracket', 'text' => 'We build on current, supported Laravel and PHP releases with proven components for login, roles, documents and reporting, under Git with automated tests.'],
-        ['title' => 'Migrate and integrate', 'icon' => 'arrows-right-left', 'text' => 'We move existing data and connect legacy databases and third-party services, checked in a staging environment first.'],
-        ['title' => 'Launch and hand over', 'icon' => 'rocket-launch', 'text' => 'We go live with documentation and user training, then stay on to maintain and extend the system.'],
-    ];
-
-    $modernise = [
-        ['Secure login', 'Readable passwords, no session timeout', 'Hashed passwords, session expiry, 2FA for admins'],
-        ['Access control', 'Users can raise their own access', 'Server-side roles and permissions'],
-        ['Audit trail', 'No record of who did what', 'Activity log and per-record history'],
-        ['E-mail', 'Fails silently', 'Delivery tracking and a searchable log'],
-        ['Mobile', 'Unusable on a phone', 'Responsive screens and QR scanning'],
-        ['Releases', 'Files copied and dated, tested on live data', 'Git, automated tests and a staging environment'],
-    ];
-
-    $faqs = [
-        ['q' => 'What kind of systems do you build?', 'a' => 'Custom web-based business systems that replace manual or spreadsheet processes: submissions, approvals, claims, bookings, ticketing, invoicing and payment collection, with dashboards and reports for management.'],
-        ['q' => 'Can you take over or replace an existing system?', 'a' => 'Yes. We have maintained an older enterprise system since '.$site['since'].' and assessed its code and server configuration in full. We plan migrations around your live operations and check migrated data against the old system before go-live.'],
-        ['q' => 'Which payment gateways do you work with?', 'a' => 'Billplz (FPX online banking) runs in production in e-Salary, including gateway callbacks, scheduled status sync and reconciliation. Other gateways with an API can be integrated using the same approach.'],
-        ['q' => 'Can you automate repetitive document work?', 'a' => 'Yes. We build Python bots that read PDFs and scanned documents, rename and file them, upload them, update your systems through their APIs and email the right people, on a schedule or on demand. Our bots handle worker passes, payslips and safety certificates in daily production.'],
-        ['q' => 'How long does a project take?', 'a' => 'It depends on scope. Login, roles and permissions, notifications, document handling and reporting are already built and proven in our systems, so much of the groundwork is done. You receive a timeline after the assessment.'],
-        ['q' => 'How do you keep systems secure?', 'a' => 'Hashed passwords and session expiry, server-side roles and permissions, CSRF protection, e-mail verification, activity logs, HTTPS enforced, databases kept off the public internet, and two-factor authentication for administrators.'],
-        ['q' => 'What happens after launch?', 'a' => 'We provide documentation, user training and a proper handover so the system does not depend on one or two people. We also offer ongoing maintenance and new features as your needs grow.'],
-    ];
 @endphp
 
 <x-layouts.landing>
@@ -242,8 +86,8 @@
 
             <div class="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
                 <a href="#work" data-reveal class="group mx-auto inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/70 py-1 ps-1 pe-3 text-xs font-medium text-neutral-600 shadow-sm backdrop-blur transition hover:border-brand-400/60 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300">
-                    <span class="rounded-full bg-brand-500/15 px-2 py-0.5 whitespace-nowrap text-brand-800 dark:text-brand-300">8 systems live</span>
-                    <span class="sm:hidden">Trusted in construction</span><span class="max-sm:hidden">Trusted by a national construction workforce organisation</span>
+                    <span class="rounded-full bg-brand-500/15 px-2 py-0.5 whitespace-nowrap text-brand-800 dark:text-brand-300">{{ $hero['badge'] }}</span>
+                    <span class="sm:hidden">{{ $hero['badge_text_short'] }}</span><span class="max-sm:hidden">{{ $hero['badge_text'] }}</span>
                     <flux:icon.arrow-right variant="micro" class="transition group-hover:translate-x-0.5" />
                 </a>
 
@@ -258,7 +102,7 @@
                 </h1>
 
                 <p data-reveal style="--delay:160ms" class="mx-auto mt-6 max-w-2xl text-base text-pretty text-neutral-600 sm:text-lg dark:text-neutral-400">
-                    We design, build and maintain custom web applications that digitise manual work, take payments online and connect to the systems you already run. Malaysian rules built in, enterprise security as standard.
+                    {{ $hero['subtitle'] }}
                 </p>
 
                 <div data-reveal style="--delay:240ms" class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -365,7 +209,7 @@
                 @foreach ($stats as $i => $stat)
                     <div data-reveal style="--delay:{{ $i * 80 }}ms" class="bg-white p-6 sm:p-8 dark:bg-ink">
                         <div class="text-4xl font-semibold tracking-tight sm:text-5xl">
-                            <span x-data="numberTicker({{ $stat['value'] }})" x-text="display">{{ $stat['value'] }}</span><span class="text-brand-700 dark:text-brand-400">{{ $stat['suffix'] }}</span>
+                            <span x-data="numberTicker({{ (int) $stat['value'] }})" x-text="display">{{ (int) $stat['value'] }}</span><span class="text-brand-700 dark:text-brand-400">{{ $stat['suffix'] }}</span>
                         </div>
                         <p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">{{ $stat['label'] }}</p>
                     </div>
@@ -450,7 +294,7 @@
                 <div data-reveal class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
                     <div class="max-w-2xl">
                         <flux:badge size="sm" class="rounded-full! bg-brand-500/15! text-brand-800! dark:text-brand-300!">Selected work</flux:badge>
-                        <h2 class="mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-5xl">Five systems, <span class="font-display font-normal italic text-brand-700 dark:text-brand-400">in daily use.</span></h2>
+                        <h2 class="mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{{ ucfirst(\App\Support\Words::number(count($projects))) }} {{ str('system')->plural(count($projects)) }}, <span class="font-display font-normal italic text-brand-700 dark:text-brand-400">in daily use.</span></h2>
                         <p class="mt-4 text-neutral-600 dark:text-neutral-400">Each one built for a national construction workforce organisation on the same platform, so they share one design, one access model and one way of working.</p>
                     </div>
                 </div>
@@ -519,12 +363,12 @@
                                 @endforeach
                             </flux:table.columns>
                             <flux:table.rows>
-                                @foreach ($matrix as [$cap, $flags])
+                                @foreach ($matrix as $row)
                                     <flux:table.row>
-                                        <flux:table.cell class="ps-6! font-medium whitespace-nowrap text-neutral-700 dark:text-neutral-200">{{ $cap }}</flux:table.cell>
-                                        @foreach ($flags as $f)
+                                        <flux:table.cell class="ps-6! font-medium whitespace-nowrap text-neutral-700 dark:text-neutral-200">{{ $row['label'] }}</flux:table.cell>
+                                        @foreach ($projects as $p)
                                             <flux:table.cell align="center">
-                                                @if ($f)
+                                                @if (in_array($p['key'], $row['projects'] ?? [], true))
                                                     <span class="relative inline-grid size-6 place-items-center rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-400"><flux:icon.check variant="micro" /><span class="sr-only">Yes</span></span>
                                                 @else
                                                     <span class="text-neutral-300 dark:text-neutral-600" aria-label="No">–</span>
@@ -653,7 +497,7 @@
                     <div class="hidden grid-cols-[12rem_1fr_1fr] gap-4 px-6 text-xs font-medium tracking-wider text-neutral-500 uppercase md:grid">
                         <span>Area</span><span>Typical legacy system</span><span class="text-brand-300">What we deliver</span>
                     </div>
-                    @foreach ($modernise as $i => [$area, $before, $after])
+                    @foreach ($modernise as $i => ['area' => $area, 'before' => $before, 'after' => $after])
                         <div data-reveal style="--delay:{{ $i * 60 }}ms" class="spotlight-card grid gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-6 py-4 md:grid-cols-[12rem_1fr_1fr] md:items-center md:gap-4">
                             <span class="font-semibold">{{ $area }}</span>
                             <span class="flex items-center gap-2 text-sm text-neutral-400"><flux:icon.x-circle variant="mini" class="shrink-0 text-rose-400/80" />{{ $before }}</span>

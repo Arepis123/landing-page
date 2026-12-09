@@ -19,6 +19,10 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Never read the caches `php artisan optimize` writes: a cached config would point the tests at the real database. -->
+        <env name="APP_CONFIG_CACHE" value="bootstrap/cache/config.phpunit.php"/>
+        <env name="APP_ROUTES_CACHE" value="bootstrap/cache/routes.phpunit.php"/>
+        <env name="APP_EVENTS_CACHE" value="bootstrap/cache/events.phpunit.php"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\CardPhoto;
 use Tests\TestCase;
 
 class BusinessCardTest extends TestCase
@@ -41,7 +42,7 @@ class BusinessCardTest extends TestCase
         }
         $unfolded = str_replace("\r\n ", '', $body);
         preg_match('/PHOTO;ENCODING=b;TYPE=JPEG:(\S+)/', $unfolded, $m);
-        $this->assertSame(file_get_contents(public_path('images/card/photo.jpg')), base64_decode($m[1], true));
+        $this->assertSame(file_get_contents(CardPhoto::path()), base64_decode($m[1], true));
     }
 
     public function test_qr_is_prebuilt_for_the_live_domain(): void
@@ -55,7 +56,8 @@ class BusinessCardTest extends TestCase
 
     public function test_card_shows_photo(): void
     {
-        $this->get('/card')->assertSee('/images/card/photo.jpg', false);
+        $this->get('/card')->assertSee('/card/photo.jpg?v=', false);
+        $this->get('/card/photo.jpg')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
     }
 
     public function test_phone_profile_has_hero_and_actions(): void
@@ -63,7 +65,7 @@ class BusinessCardTest extends TestCase
         $site = config('site');
 
         $this->get('/card')
-            ->assertSee('/images/card/photo-hero.jpg', false)
+            ->assertSee('/card/photo-hero.jpg?v=', false)
             ->assertSee('tel:+60132621525', false)
             ->assertSee('Save to contacts');
 

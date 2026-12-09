@@ -167,10 +167,10 @@
 
                     <div class="tk-body">
                         <div class="tk-person">
-                            {{-- Headshot: public/images/card/photo.jpg (400x400, metadata stripped) --}}
-                            @if (file_exists(public_path('images/card/photo.jpg')))
+                            {{-- Headshot (400x400): uploaded in admin, or public/images/card/photo.jpg --}}
+                            @if (is_file(\App\Support\CardPhoto::path()))
                                 <div class="tk-photo tk-foil-fill shrink-0 rounded-full p-[2px]">
-                                    <img src="/images/card/photo.jpg?v={{ filemtime(public_path('images/card/photo.jpg')) }}" alt="{{ $card['name'] }}"
+                                    <img src="{{ \App\Support\CardPhoto::url() }}" alt="{{ $card['name'] }}"
                                         width="400" height="400" draggable="false" class="size-full rounded-full border-2 border-[#0d0d0d] object-cover">
                                 </div>
                             @endif
@@ -257,7 +257,7 @@
         <div class="pb-32 sm:hidden">
             {{-- Hero photo with a curved gold edge --}}
             <header class="relative">
-                <img src="/images/card/photo-hero.jpg?v={{ @filemtime(public_path('images/card/photo-hero.jpg')) }}" alt="{{ $card['name'] }}"
+                <img src="{{ \App\Support\CardPhoto::url('photo-hero') }}" alt="{{ $card['name'] }}"
                     width="900" height="945" class="aspect-[900/945] w-full object-cover object-top">
                 <a href="{{ url('/') }}" class="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-ink/80 py-1.5 pl-2 pr-3 text-xs font-semibold uppercase tracking-[.16em] text-white backdrop-blur"
                     style="top: max(1rem, env(safe-area-inset-top));">

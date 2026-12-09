@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Mail\ContactInquiry;
+use App\Models\Enquiry;
 use App\Rules\Turnstile;
 use Flux\Flux;
 use Illuminate\Support\Facades\Log;
@@ -112,12 +113,22 @@ class ContactForm extends Component
 
         RateLimiter::hit($key, 600);
 
+        $inquiry = $this->only(['name', 'email', 'company', 'phone', 'service', 'budget', 'message']);
+
+        // Kept in the admin inbox, and e-mailed. Either one is enough for the enquiry to reach us.
+        $saved = rescue(fn () => Enquiry::create(
+            array_map(fn ($v) => trim($v) === '' ? null : trim($v), $inquiry) + ['ip_address' => request()->ip()]
+        )) !== null;
+
         try {
-            Mail::to(config('site.email'))->send(new ContactInquiry($this->only([
-                'name', 'email', 'company', 'phone', 'service', 'budget', 'message',
-            ])));
+            Mail::to(config('site.email'))->send(new ContactInquiry($inquiry));
+            $mailed = true;
         } catch (\Throwable $e) {
             Log::error('Contact form mail failed', ['error' => $e->getMessage()]);
+            $mailed = false;
+        }
+
+        if (! $saved && ! $mailed) {
             $this->addError('message', 'We could not send your message right now. Please e-mail '.config('site.email').' directly.');
 
             return;
